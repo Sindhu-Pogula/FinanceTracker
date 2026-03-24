@@ -31,12 +31,11 @@ public class AccountController : Controller
     {
         if (!ModelState.IsValid)
         {
-            return View(model); // show validation errors
+            return View(model); 
         }
         var user = _context.Users.FirstOrDefault(u => u.Username == model.Username);
         if (user == null)
         {
-            // User not registered
             ViewBag.Error = "User not found. Please register first.";
             return View(model);
         }

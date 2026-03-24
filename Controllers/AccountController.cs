@@ -33,7 +33,6 @@ public class AccountController : Controller
         {
             return View(model); // show validation errors
         }
-        // Check if the user exists
         var user = _context.Users.FirstOrDefault(u => u.Username == model.Username);
         if (user == null)
         {
@@ -41,13 +40,11 @@ public class AccountController : Controller
             ViewBag.Error = "User not found. Please register first.";
             return View(model);
         }
-        // Check if password matches
         if (user.Password != model.Password)
         {
             ViewBag.Error = "Incorrect password. Please try again.";
             return View(model);
         }
-        // User exists and password correct → log in
         HttpContext.Session.SetInt32("UserId", user.Id);
         return RedirectToAction("Index", "Finance", new { login = true });
     }

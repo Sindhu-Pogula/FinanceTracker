@@ -47,6 +47,7 @@ public class FinanceController : Controller
         ViewData["search"] = search;
         return View(list);
     }
+    [HttpGet]
     public IActionResult Create()
     {
         ViewBag.Categories = _context.Categories
@@ -97,6 +98,7 @@ public class FinanceController : Controller
             }).ToList();
         return View(transaction);
     }
+    [HttpGet]
     public IActionResult Delete(int id)
     {
         var transaction = _context.Transactions

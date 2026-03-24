@@ -1,0 +1,174 @@
+﻿@model Transaction
+<style>
+    body {
+        background: #f4f6f9;
+    }
+    .custom-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    .card-header {
+        background: #4e73df;
+        color: white;
+        padding: 15px;
+        font-size: 18px;
+    }
+    .card-body {
+        background: #ffffff;
+        padding: 25px;
+    }
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+    }
+    .custom-input {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        height: 42px;
+        transition: 0.3s;
+    }
+        .custom-input:focus {
+            border-color: #4e73df;
+            box-shadow: 0 0 0 0.15rem rgba(78,115,223,0.25);
+        }
+    .currency {
+        background: #4e73df;
+        color: white;
+        border: none;
+    }
+    .btn-primary {
+        background: #4e73df;
+        border: none;
+        border-radius: 8px;
+    }
+        .btn-primary:hover {
+            background: #2e59d9;
+        }
+    .btn-success {
+        background: #1cc88a;
+        border: none;
+        border-radius: 8px;
+    }
+        .btn-success:hover {
+            background: #17a673;
+        }
+    .btn-outline-secondary {
+        border-radius: 8px;
+    }
+    .btn {
+        height: 42px;
+    }
+    .custom-toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #4e73df;
+        color: #fff;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-size: 14px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        display: none;
+        z-index: 9999;
+    }
+</style>
+<div class="container mt-5" style="max-width: 520px;">
+    <div class="card custom-card">
+        <!-- Header -->
+        <div class="card-header text-center">
+            <h5 class="mb-0 fw-semibold">Add Transaction</h5>
+        </div>
+        <!-- Body -->
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="NewCategory" id="HiddenNewCategory" />
+                <!-- Title -->
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label">Title</label>
+                    <input asp-for="Title" class="form-control custom-input" placeholder="Enter title" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="CategoryId" class="form-label">Category</label>
+                   <select asp-for="CategoryId" asp-items="ViewBag.Categories" id="CategoryId" class="form-select custom-input">
+    <option value="" disabled selected hidden>Select Category</option>
+    <option value="-1">+ Add New Category</option>
+</select>
+                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                </div>
+                <div class="mb-3" id="newCategoryDiv" style="display:none;">
+                    <div class="input-group">
+                        <input type="text" id="NewCategory" class="form-control custom-input" placeholder="Enter new category" />
+                        <button type="button" id="addCategoryBtn" class="btn btn-success">Add</button>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Amount" class="form-label">Amount</label>
+                    <div class="input-group">
+                        <span class="input-group-text currency">₹</span>
+                        <input asp-for="Amount" class="form-control custom-input" placeholder="0.00" />
+                    </div>
+                    <span asp-validation-for="Amount" class="text-danger small"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="Date" class="form-label">Date</label>
+                    <input asp-for="Date" type="date" class="form-control custom-input" />
+                    <span asp-validation-for="Date" class="text-danger small"></span>
+                </div>
+                <div class="d-flex">
+                    <button type="submit" class="btn btn-primary w-50 me-2">Save</button>
+                    <a asp-controller="Finance" asp-action="Index" class="btn btn-outline-secondary w-50">Back</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            var form = $('form');
+            var validator = form.validate();
+            $('#CategoryId').change(function () {
+                if ($(this).val() == "-1") {
+                    $('#newCategoryDiv').show();
+                } else {
+                    $('#newCategoryDiv').hide();
+                }
+            });
+            $('#addCategoryBtn').click(function () {
+                var newCategory = $('#NewCategory').val().trim();
+                if (newCategory === "") {
+                    alert("Enter category name");
+                    return;
+                }
+                var exists = false;
+                $('#CategoryId option').each(function () {
+                    if ($(this).text().toLowerCase() === newCategory.toLowerCase()) {
+                        exists = true;
+                        return false;
+                    }
+                });
+                if (exists) {
+                    alert("Category already exists");
+                    return;
+                }
+                $('#HiddenNewCategory').val(newCategory);
+                var option = new Option(newCategory, 0, true, true);
+                $('#CategoryId').append(option).val(0);
+                $('#NewCategory').val('');
+                $('#newCategoryDiv').hide();
+            });
+            $('input, select').on('input change', function () {
+                validator.element(this);
+            });
+            $('input[type="date"]').on('change', function () {
+                $(this).next('.text-danger').text('');
+            });
+        });
+    </script>
+}

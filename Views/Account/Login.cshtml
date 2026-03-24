@@ -1,0 +1,72 @@
+﻿@model User
+<div class="container mt-5">
+    <div class="card shadow-sm border-0 col-md-4 mx-auto">
+        <div class="card-header bg-light text-center">
+            <h5 class="mb-0">
+                <i class="bi bi-box-arrow-in-right me-2"></i>
+                Login
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (ViewBag.Error != null)
+            {
+                <div id="loginError" class="alert alert-danger text-center">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    @ViewBag.Error
+                </div>
+            }
+            <form asp-action="Login" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text">
+                            <i class="bi bi-person"></i>
+                        </span>
+                        <input asp-for="Username"
+                               class="form-control"
+                               placeholder="Enter username" />
+                    </div>
+                    <span asp-validation-for="Username" class="text-danger small"></span>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Password</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text">
+                            <i class="bi bi-lock"></i>
+                        </span>
+                        <input asp-for="Password"
+                               type="password"
+                               class="form-control"
+                               placeholder="Enter password" />
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <button class="btn btn-success w-100">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>
+                    Login
+                </button>
+                <div class="text-center mt-3">
+                    <small>
+                        Don't have an account?
+                        <a asp-action="Register" class="text-decoration-none">
+                            Create one
+                        </a>
+                    </small>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            $('#Username, #Password').on('input', function () {
+                $('#loginError').fadeOut(); // fade out ViewBag error
+            });
+            $('input').on('input', function () {
+                $(this).next('span.text-danger').fadeOut();
+            });
+        });
+    </script>
+}

@@ -1,0 +1,257 @@
+﻿@model List<Transaction>
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success text-center shadow-sm">
+        @TempData["Success"]
+    </div>
+}
+@if (TempData["Notification"] != null)
+{
+    <div class="alert alert-warning text-center shadow-sm">
+        <i class="bi bi-bell"></i>
+        @TempData["Notification"]
+    </div>
+}
+<style>
+    /* Row Colors */
+    .row-orange {
+        background: linear-gradient(135deg, #fff7e6, #ffe5b4);
+    }
+    .row-green {
+        background: linear-gradient(135deg, #eafaf1, #c3f0d6);
+    }
+    .row-blue {
+        background: linear-gradient(135deg, #eef5ff, #d6e4ff);
+    }
+    /* Dashboard Cards */
+    .dashboard-card {
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        border-left: 5px solid;
+    }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+    .income-card {
+        border-left-color: #28a745;
+    }
+    .expense-card {
+        border-left-color: #dc3545;
+    }
+    .bills-card {
+        border-left-color: #ffc107;
+    }
+    .balance-card {
+        border-left-color: #0d6efd;
+    }
+    .card-icon {
+        font-size: 28px;
+    }
+    /* Table Premium Style */
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+        .table thead {
+            background: linear-gradient(135deg, #0d6efd, #4dabf7);
+            color: white;
+        }
+        .table th {
+            border: none;
+        }
+        .table td {
+            border: none;
+            vertical-align: middle;
+        }
+        .table tbody tr {
+            transition: all 0.25s ease;
+        }
+            .table tbody tr:hover {
+                transform: scale(1.01);
+                box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+                position: relative;
+                z-index: 1;
+            }
+        /* Inputs */
+        .table input,
+        .table select {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            min-width: 120px;
+        }
+            .table input:focus,
+            .table select:focus {
+                border-color: #0d6efd;
+                box-shadow: 0 0 6px rgba(13,110,253,0.2);
+            }
+    /* Buttons */
+    .btn-success {
+        background: linear-gradient(135deg, #28a745, #5cd65c);
+        border: none;
+    }
+    .btn-danger {
+        background: linear-gradient(135deg, #dc3545, #ff6b6b);
+        border: none;
+    }
+    /* Sticky header */
+    thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+    /* Smooth fade + slide effect without keyframes */
+    .card, .table {
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.4s ease-in-out;
+    }
+    /* When page loads */
+    .page-loaded .card,
+    .page-loaded .table {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    table form {
+        display: contents;
+    }
+</style>
+<div class="container mt-4">
+    <!-- DASHBOARD CARDS -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card dashboard-card income-card shadow-sm text-center p-3">
+                <i class="bi bi-arrow-down-circle text-success card-icon"></i>
+                <h6>Total Income</h6>
+                <h4 class="text-success">₹ @ViewBag.TotalIncome</h4>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card dashboard-card expense-card shadow-sm text-center p-3">
+                <i class="bi bi-arrow-up-circle text-danger card-icon"></i>
+                <h6>Expense</h6>
+                <h4 class="text-danger">₹ @ViewBag.TotalExpense</h4>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card dashboard-card bills-card shadow-sm text-center p-3">
+                <i class="bi bi-calendar-event text-warning card-icon"></i>
+                <h6>Upcoming Bills</h6>
+                <h4 class="text-warning">₹ @ViewBag.UpcomingBills</h4>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card dashboard-card balance-card shadow-sm text-center p-3">
+                <i class="bi bi-wallet2 text-primary card-icon"></i>
+                <h6>Balance</h6>
+                <h4 class="text-primary">₹ @ViewBag.Balance</h4>
+            </div>
+        </div>
+    </div>
+    <!-- SEARCH -->
+    <div class="d-flex justify-content-between mb-3">
+        <form method="get" asp-action="Index" class="d-flex" style="width:300px;">
+            <input type="text" name="search"
+                   value="@Context.Request.Query["search"]"
+                   class="form-control form-control-sm me-2"
+                   placeholder="Search..." />
+            <button class="btn btn-primary btn-sm me-2">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </form>
+        <a asp-action="Create" class="btn btn-success btn-sm">+ Add</a>
+    </div>
+    <!-- TABLE -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info text-center">No transactions</div>
+            }
+            else
+            {
+                <div style="overflow-x:auto;">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var rowClass = "";
+                                bool isLocked = item.Date <= DateTime.Now.Date;
+                                if (item.Date > DateTime.Now.Date)
+                                    rowClass = "row-orange";
+                                else if (item.Category?.Name?.ToLower() == "salary")
+                                    rowClass = "row-green";
+                                else
+                                    rowClass = "row-blue";
+                                <tr class="@rowClass">
+                                    <form asp-action="Edit" method="post">
+                                        <input type="hidden" name="Id" value="@item.Id" />
+                                    <td>
+                                        <input name="Title" value="@item.Title"
+                                               class="form-control form-control-sm"
+                                            @(isLocked ? "readonly" : "") />
+                                    </td>
+                                    <td>
+                                            @if (isLocked)
+                                            {
+                                            <input value="@item.Category?.Name"
+                                                   class="form-control form-control-sm" readonly />
+                                            }
+                                            else
+                                            {
+                                            <select name="CategoryId" class="form-select form-select-sm">
+                                                    @foreach (var cat in ViewBag.Categories)
+                                                    {
+                                                    <option value="@cat.Value"
+                                                            selected="@(cat.Value == item.CategoryId.ToString())">
+                                                            @cat.Text
+                                                    </option>
+                                                    }
+                                            </select>
+                                            }
+                                    </td>
+                                    <td>
+                                        <input name="Amount" value="@item.Amount"
+                                               class="form-control form-control-sm"
+                                            @(isLocked ? "readonly" : "") />
+                                    </td>
+                                    <td>
+                                        <input name="Date" type="date"
+                                               value="@item.Date.ToString("yyyy-MM-dd")"
+                                               class="form-control form-control-sm" />
+                                    </td>
+                                    <td class="text-center">
+                                        <button class="btn btn-success btn-sm me-1">
+                                            <i class="bi bi-check-circle"></i>
+                                        </button>
+                                        <a asp-action="Delete" asp-route-id="@item.Id"
+                                           class="btn btn-danger btn-sm me-1">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </td>
+                                    </form>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<script>
+    setTimeout(() => {
+        document.querySelectorAll(".alert").forEach(a => a.style.display = "none");
+    }, 3000);
+        window.onload = function () {
+            document.body.classList.add("page-loaded");
+        };
+</script>

@@ -158,8 +158,8 @@
                     return;
                 }
                 $('#HiddenNewCategory').val(newCategory);
-                var option = new Option(newCategory, 0, true, true);
-                $('#CategoryId').append(option).val(0);
+                var option = new Option(newCategory, -1, true, true);
+                $('#CategoryId').append(option).val(-1);
                 $('#NewCategory').val('');
                 $('#newCategoryDiv').hide();
             });
